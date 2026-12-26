@@ -13,9 +13,9 @@ npx vite preview
 ```
 Camera and microphone need HTTPS or `localhost`, in a top-level tab.
 
-Optional, to self-host the vision and speech assets (≈80 MB) instead of using the pinned public URLs:
+Production builds now restore and verify all vision and voice assets automatically (about 70 MB on disk; downloaded by the browser only when the relevant device is enabled). For local development, you can prefetch them with:
 ```bash
-node scripts/fetch-assets.mjs && npm run build
+node scripts/fetch-assets.mjs
 ```
 
 ## Try it
@@ -36,7 +36,9 @@ node tests/e2e/acceptance.mjs       # release-gate workflow
 node tests/e2e/interaction.mjs      # mouse, gestures, history, layouts, offline
 node tests/e2e/extras.mjs           # import/export, sandboxed iframe, file://
 node tests/e2e/camera.mjs           # real MediaPipe on a synthetic camera clip
-node tests/e2e/voice.mjs            # real Vosk on synthesised speech (needs network on first run)
+node tests/e2e/voice.mjs            # real Vosk on synthesised speech
+# Device lifecycle regression (requires a visible-hand Y4M clip)
+AETHER_TEST_VIDEO=/path/to/hand.y4m node tests/e2e/device-regression.mjs
 ```
 
 ## Layout

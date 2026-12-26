@@ -18,20 +18,24 @@ export class HandTracker {
   fps = 0;
   delegate = "GPU";
 
-  async start(onFrame: (hands: RawHand[], t: number) => void, onStatus: (s: string) => void, facing: "user" | "environment" = "user") {
+  async start(onFrame: (hands: RawHand[], t: number) => void, onStatus: (s: string) => void, facing: "user" | "environment" = "user", onError: (e: unknown) => void = console.error) {
     this.stopped = false;
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("Camera API unavailable. Open the app over HTTPS (or localhost) in its own tab.");
     onStatus("Waiting for camera permission…");
-    this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: facing }, audio: false });
-    if (this.stopped) return this.stop();
-    this.video.srcObject = this.stream;
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: facing }, audio: false });
+    if (this.stopped) { stream.getTracks().forEach((t) => t.stop()); return; }
+    this.stream = stream;
+    stream.getVideoTracks().forEach(track => track.addEventListener("ended", () => { if (!this.stopped) onError(new Error("Camera disconnected. Enable it again.")); }, { once: true }));
+    this.video.srcObject = stream;
     this.video.muted = true;
     this.video.playsInline = true;
     await this.video.play();
+    if (this.stopped) return;
     onStatus("Loading hand model…");
     const wasm = await resolveAsset(ASSETS.visionWasm);
     const fileset = await FilesetResolver.forVisionTasks(wasm.url.slice(0, wasm.url.lastIndexOf("/")));
     const model = new Uint8Array(await fetchCached((await resolveAsset(ASSETS.handModel)).url, (p) => onStatus(`Downloading hand model ${Math.round(p * 100)}%`)));
+    if (this.stopped) return;
     const make = (delegate: "GPU" | "CPU") =>
       HandLandmarker.createFromOptions(fileset, {
         baseOptions: { modelAssetBuffer: model.slice(), delegate },
@@ -42,10 +46,15 @@ export class HandTracker {
         minTrackingConfidence: 0.5,
       });
     try {
-      this.landmarker = await make("GPU");
+      const model = await make("GPU");
+      if (this.stopped) { model.close(); return; }
+      this.landmarker = model;
     } catch {
+      if (this.stopped) return;
       this.delegate = "CPU";
-      this.landmarker = await make("CPU");
+      const model = await make("CPU");
+      if (this.stopped) { model.close(); return; }
+      this.landmarker = model;
     }
     if (this.stopped) return this.stop();
     onStatus("Tracking");
@@ -56,7 +65,9 @@ export class HandTracker {
       // latest-frame processing only: no queue, adaptive rate (≤ 30 Hz)
       if (document.hidden || now < this.nextAt || this.video.readyState < 2 || this.video.currentTime === this.lastVideoTime) return;
       this.lastVideoTime = this.video.currentTime;
-      const res = this.landmarker!.detectForVideo(this.video, now);
+      let res;
+      try { res = this.landmarker!.detectForVideo(this.video, now); }
+      catch (e) { this.stop(); onError(e); return; }
       this.inferenceMs = performance.now() - now;
       this.nextAt = now + Math.max(33, this.inferenceMs * 1.8);
       this.fps = this.fps * 0.8 + (1000 / Math.max(1, now - last)) * 0.2;
@@ -83,6 +94,7 @@ export class HandTracker {
     this.landmarker?.close();
     this.landmarker = null;
     this.lastVideoTime = -1;
+    this.nextAt = 0;
     this.fps = 0;
   }
 }

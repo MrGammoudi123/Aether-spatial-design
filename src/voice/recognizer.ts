@@ -29,13 +29,29 @@ async function loadScript(url: string) {
   await new Promise<void>((resolve, reject) => {
     const s = document.createElement("script");
     s.src = url;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("Could not load the speech engine. Check the connection or self-host it."));
+    const timer = setTimeout(() => { s.remove(); reject(new Error("Timed out loading speech engine.")); }, 20000);
+    s.onload = () => { clearTimeout(timer); resolve(); };
+    s.onerror = () => { clearTimeout(timer); reject(new Error("Could not load the speech engine. Check the connection or self-host it.")); };
     document.head.appendChild(s);
   });
 }
 
 let voskModel: any = null;
+let modelLoading: Promise<any> | null = null;
+async function loadVosk(url: string) {
+  if (!modelLoading) {
+    modelLoading = new Promise((resolve, reject) => {
+      const model = new (window as any).Vosk.Model(url, -1);
+      const timer = setTimeout(() => { model.terminate(); reject(new Error("Speech model timed out. Check your connection and retry.")); }, 120000);
+      model.on("load", (m: any) => {
+        clearTimeout(timer);
+        if (m.result) resolve(model);
+        else { model.terminate(); reject(new Error("Speech model could not be loaded.")); }
+      });
+    }).catch(e => { modelLoading = null; throw e; });
+  }
+  return modelLoading;
+}
 
 export class VoskRecognizer implements Recognizer {
   private ctx: AudioContext | null = null;
@@ -57,8 +73,10 @@ export class VoskRecognizer implements Recognizer {
     this.stopped = false;
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("Microphone API unavailable. Open the app over HTTPS in its own tab.");
     this.h.status("Waiting for microphone permission…");
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 }, video: false });
-    if (this.stopped) return this.stop();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 }, video: false });
+    if (this.stopped) { stream.getTracks().forEach(t => t.stop()); return; }
+    this.stream = stream;
+    stream.getAudioTracks().forEach(track => track.addEventListener("ended", () => { if (!this.stopped) this.h.error("Microphone disconnected. Enable it again."); }, { once: true }));
     this.ctx = new AudioContext();
     await this.ctx.resume();
     if (!voskModel) {
@@ -67,7 +85,7 @@ export class VoskRecognizer implements Recognizer {
       if (!(window as any).Vosk) await loadScript(js.url);
       const model = await resolveAsset(ASSETS.voskModel);
       this.h.status(model.local ? "Loading local speech model…" : "Downloading speech model (≈41 MB, first use only)…");
-      const created = await (window as any).Vosk.createModel(model.url);
+      const created = await loadVosk(model.url);
       voskModel = created;
     }
     if (this.stopped) return this.stop();
@@ -75,6 +93,7 @@ export class VoskRecognizer implements Recognizer {
     this.rec = new voskModel.KaldiRecognizer(sr, JSON.stringify([...VOCAB, "[unk]"]));
     this.rec.setWords(true);
     this.rec.on("result", (m: any) => {
+      if (this.stopped) return;
       const text = (m.result.text as string).replace(/\[unk\]/g, "").trim();
       if (!text) return;
       const words = m.result.result as { conf: number }[] | undefined;
@@ -83,6 +102,7 @@ export class VoskRecognizer implements Recognizer {
       this.h.final(text, conf);
     });
     this.rec.on("partialresult", (m: any) => {
+      if (this.stopped || !this.open) return;
       const p = (m.result.partial as string).replace(/\[unk\]/g, "").trim();
       if (p) this.h.partial(p);
     });
@@ -104,13 +124,14 @@ export class VoskRecognizer implements Recognizer {
   }
 
   setOpen(open: boolean) {
-    if (this.open && !open) setTimeout(() => this.rec?.retrieveFinalResult(), 250);
+    if (this.open && !open) this.rec?.retrieveFinalResult();
     this.open = open;
   }
 
   stop() {
     this.stopped = true;
     this.open = false;
+    if (this.node) this.node.onaudioprocess = null;
     this.node?.disconnect();
     this.node = null;
     this.rec?.remove();
@@ -173,7 +194,7 @@ export class BrowserRecognizer implements Recognizer {
   }
   stop() {
     this.open = false;
-    this.rec?.abort();
+    if (this.rec) { this.rec.onresult = null; this.rec.onerror = null; this.rec.onend = null; this.rec.abort(); }
     this.rec = null;
   }
 }

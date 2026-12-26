@@ -12,9 +12,9 @@ export const ASSETS = {
 
 export async function resolveAsset(asset: { local: string; remote: string }): Promise<{ url: string; local: boolean }> {
   if (location.protocol.startsWith("http")) {
-    const url = new URL(asset.local, location.href).href;
+    const url = new URL(asset.local, new URL(import.meta.env.BASE_URL, location.origin)).href;
     try {
-      const res = await fetch(url, { method: "HEAD" });
+      const res = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(8000) });
       if (res.ok && !res.headers.get("content-type")?.includes("text/html")) return { url, local: true };
     } catch {
       /* fall through to remote */
@@ -27,7 +27,7 @@ export async function fetchCached(url: string, onProgress?: (fraction: number) =
   const cache = "caches" in window ? await caches.open("aether-assets-v1").catch(() => null) : null;
   const hit = await cache?.match(url);
   if (hit) return hit.arrayBuffer();
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(120000) });
   if (!res.ok || !res.body) throw new Error(`Download failed (${res.status}) for ${url}`);
   const total = +(res.headers.get("content-length") ?? 0);
   const reader = res.body.getReader();

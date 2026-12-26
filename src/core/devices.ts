@@ -102,18 +102,9 @@ export async function enableCamera(facing: "user" | "environment" = "user") {
   const t = new HandTracker();
   tracker = t;
   patch("camera", { status: "starting", detail: "Starting…" });
-  try {
-    await t.start(
-      (raws, now) => {
-        lastFrame.raw = raws;
-        lastFrame.at = now;
-        feed(mapFrame(raws), now);
-      },
-      (detail) => patch("camera", { detail, status: detail === "Tracking" ? "on" : "starting" }),
-      facing,
-    );
-  } catch (e) {
-    const err = e as Error;
+  const fail = (e: unknown) => {
+    if (tracker !== t) return;
+    const err = e instanceof Error ? e : new Error(String(e ?? "Tracking engine failed to load"));
     disableCamera();
     const detail =
       err.name === "NotAllowedError" ? "Camera permission denied. Allow it in the address bar, or open the app in its own tab. Mouse, touch and rehearsal mode still work."
@@ -121,7 +112,19 @@ export async function enableCamera(facing: "user" | "environment" = "user") {
       : `Camera unavailable: ${err.message}`;
     patch("camera", { status: "error", detail });
     notify(detail, "error");
-  }
+  };
+  try {
+    await t.start(
+      (raws, now) => {
+        if (tracker !== t) return;
+        lastFrame.raw = raws;
+        lastFrame.at = now;
+        feed(mapFrame(raws), now);
+      },
+      (detail) => { if (tracker === t) patch("camera", { detail, status: detail === "Tracking" ? "on" : "starting" }); },
+      facing, fail,
+    );
+  } catch (e) { fail(e); }
 }
 
 let facing: "user" | "environment" = "user";
@@ -135,6 +138,7 @@ export function disableCamera() {
   tracker?.stop();
   tracker = null;
   lastFrame.raw = [];
+  hadHand = false;
   handle(engine.reset());
   patch("camera", { status: "off", detail: "" });
   set({ gesture: "No hand input" });
@@ -152,7 +156,7 @@ const handlers: RecognizerHandlers = {
     // speech engines may end an utterance at a pause: hold incomplete fragments and join them
     const joined = fragment && performance.now() - fragment.at < 3500 ? `${fragment.text} ${text}` : text;
     fragment = null;
-    if (/(^(create|make|add|select|set|create a|make a|move|rotate|slice at)|\b(by|the|a|to|and|diameter|height))$/i.test(joined)) {
+    if (/(^(create|make|add|set|create a|make a|slice at)|\b(by|the|a|to|and|diameter|height))$/i.test(joined)) {
       fragment = { text: joined, at: performance.now() };
       set({ partial: joined });
       return;
@@ -171,7 +175,14 @@ export async function enableMic(consented = false) {
   if (recognizer) return;
   const engineName = get().settings.speechEngine;
   if (engineName === "browser" && !consented) return set({ dialog: "speech-consent" });
-  const r = engineName === "browser" ? new BrowserRecognizer(handlers, sfxBusy) : new VoskRecognizer(handlers, sfxBusy);
+  let r: Recognizer;
+  const scoped: RecognizerHandlers = {
+    partial: text => { if (recognizer === r) handlers.partial(text); },
+    final: (text, confidence) => { if (recognizer === r) handlers.final(text, confidence); },
+    status: text => { if (recognizer === r) handlers.status(text); },
+    error: text => { if (recognizer === r) handlers.error(text); },
+  };
+  r = engineName === "browser" ? new BrowserRecognizer(scoped, sfxBusy) : new VoskRecognizer(scoped, sfxBusy);
   recognizer = r;
   patch("mic", { status: "starting", detail: "Starting…" });
   try {
@@ -181,8 +192,9 @@ export async function enableMic(consented = false) {
     r.setOpen(open);
     patch("mic", { status: "on", listening: open });
   } catch (e) {
-    const err = e as Error;
     r.stop();
+    if (recognizer !== r) return;
+    const err = e instanceof Error ? e : new Error(String(e ?? "Speech model failed to load"));
     recognizer = null;
     const detail = err.name === "NotAllowedError" ? "Microphone permission denied. Type commands instead — they use the same parser." : `Speech unavailable: ${err.message}`;
     patch("mic", { status: "error", detail, listening: false });
@@ -193,6 +205,7 @@ export async function enableMic(consented = false) {
 export function disableMic() {
   recognizer?.stop();
   recognizer = null;
+  fragment = null;
   set({ partial: "" });
   patch("mic", { status: "off", detail: "", listening: false });
 }
@@ -248,6 +261,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) handle(engine.suspend());
 });
 window.addEventListener("pagehide", () => {
-  tracker?.stop();
-  recognizer?.stop();
+  disableCamera();
+  disableMic();
+  disableRehearsal();
 });

@@ -49,10 +49,10 @@ export function TopBar() {
       <div className="ml-auto flex items-center gap-1.5">
         <button className="btn" disabled={!past} onClick={() => act({ intent: "control", action: "undo" })} aria-label="Undo" title="Undo (Ctrl+Z)">↶</button>
         <button className="btn" disabled={!future} onClick={() => act({ intent: "control", action: "redo" })} aria-label="Redo" title="Redo (Ctrl+Y)">↷</button>
-        <button className="btn" onClick={() => (camera.status === "off" || camera.status === "error" ? void enableCamera() : disableCamera())} title={camera.detail || "Enable camera hand tracking"}>
+        <button className="btn" onClick={() => (camera.status === "off" || camera.status === "error" ? void enableCamera() : disableCamera())} aria-label="Camera" title={camera.detail || "Enable camera hand tracking"}>
           {dot(camera.status)} <span className="hidden md:inline">Camera</span><span className="md:hidden">📷</span>
         </button>
-        <button className="btn" onClick={() => (mic.status === "off" || mic.status === "error" ? void enableMic() : disableMic())} title={mic.detail || "Enable voice commands"}>
+        <button className="btn" onClick={() => (mic.status === "off" || mic.status === "error" ? void enableMic() : disableMic())} aria-label="Mic" title={mic.detail || "Enable voice commands"}>
           {dot(mic.status)} <span className="hidden md:inline">Mic</span><span className="md:hidden">🎙</span>
         </button>
         {(camera.status !== "off" || mic.status !== "off") && <button className="btn !border-danger/60 !text-danger" onClick={stopAllDevices}>Stop devices</button>}
@@ -244,7 +244,7 @@ export function CommandBar() {
         {mic.status === "on" && (
           <>
             {mode === "push" ? (
-              <button type="button" className={`btn ${mic.listening ? "btn-on" : ""}`} onPointerDown={() => talk(true)} onPointerUp={() => talk(false)} onPointerLeave={() => mic.listening && talk(false)}>Hold to talk</button>
+              <button type="button" className={`btn ${mic.listening ? "btn-on" : ""}`} onPointerDown={() => talk(true)} onPointerUp={() => talk(false)} onPointerCancel={() => talk(false)} onPointerLeave={() => mic.listening && talk(false)}>Hold to talk</button>
             ) : (
               <button type="button" className="btn !text-danger" onClick={disableMic}>■ Stop</button>
             )}
