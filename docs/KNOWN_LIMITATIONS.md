@@ -15,6 +15,6 @@
 - The small Vosk model may miss technical words such as "chamfer" or "fillet"; "round the corners" is an alternative.
 - MediaPipe runs on the main thread, so slow devices may stutter while tracking.
 - Very complex models rebuild their whole feature history on each edit.
-- First use of camera or voice needs a network unless assets are self-hosted.
+- Production builds self-host pinned vision and speech assets. A first visit must download the relevant runtime/model; subsequent use can reuse cached assets. Real physical camera and microphone reliability still depends on device permissions, hardware and browser support.
 - The single-file build takes a few seconds to parse and unpack the CAD kernel on slow devices, and needs `DecompressionStream`.
 - Browser storage can be evicted; export the project JSON for backups.

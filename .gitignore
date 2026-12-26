@@ -6,3 +6,8 @@ dist/
 *.log
 .DS_Store
 src/geometry/occt.data.js
+
+# Reproducibly restored device assets
+/public/mediapipe/
+/public/vendor/
+/public/models/

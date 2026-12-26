@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "predev": "node scripts/pack-kernel.mjs",
-    "prebuild": "node scripts/pack-kernel.mjs",
+    "prebuild": "node scripts/pack-kernel.mjs && node scripts/fetch-assets.mjs",
     "pretest": "node scripts/pack-kernel.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

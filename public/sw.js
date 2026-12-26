@@ -1,5 +1,5 @@
 // Offline support: the app is a single HTML file; optional device assets are cached on first use.
-const CACHE = "aether-shell-v1";
+const CACHE = "aether-shell-v2";
 // The speech model is deliberately not intercepted: Vosk caches it in IndexedDB itself, and
 // proxying that large download through a service worker stalls model initialisation.
 const ASSET_HOSTS = ["cdn.jsdelivr.net", "storage.googleapis.com"];
