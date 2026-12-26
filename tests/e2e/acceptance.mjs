@@ -1,0 +1,108 @@
+// Release gate: the section-32 workflow driven through the real UI with typed commands.
+import { chromium } from "playwright";
+import fs from "node:fs";
+import { serve } from "./serve.mjs";
+
+const shots = "tests/screenshots";
+fs.mkdirSync(shots, { recursive: true });
+const server = await serve(4180);
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, acceptDownloads: true });
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+await page.goto("http://localhost:4180/");
+await page.waitForSelector("text=CAD kernel ready", { timeout: 90000 });
+await page.screenshot({ path: `${shots}/01-launch.png` });
+await page.click("text=Launch Studio");
+await page.screenshot({ path: `${shots}/02-empty.png` });
+
+const results = [];
+const check = (name, ok, detail = "") => {
+  results.push({ name, ok: !!ok });
+  console.log(ok ? "PASS" : "FAIL", name, detail);
+};
+const state = (expr) => page.evaluate(`(() => { const s = window.__aether.store.get(); return ${expr}; })()`);
+const run = async (cmd) => {
+  const n = await state("s.log.length + (s.log[s.log.length-1]?.text ?? '')");
+  await page.fill("#command-input", cmd);
+  await page.press("#command-input", "Enter");
+  await page.waitForFunction((n) => { const s = window.__aether.store.get(); return s.log.length + (s.log[s.log.length - 1]?.text ?? "") !== n && s.busy === 0; }, n, { timeout: 90000 });
+  await page.waitForTimeout(350);
+  return state("s.log[s.log.length-1]");
+};
+const vol = () => state("Object.values(s.project.bodies.map(b => s.results[b.id].volume))[0]");
+
+let r = await run("Create a box eighty by fifty by ten millimeters");
+check("box 80x50x10", Math.abs((await vol()) - 40000) < 1e-3, r.text);
+r = await run("Round the vertical edges");
+check("fillet preview with highlighted edges", await state("!!s.pending && s.edges.indices.length === 4 && !!s.preview"));
+await page.waitForFunction(() => window.__aether.store.get().preview?.result, null, { timeout: 30000 });
+await page.screenshot({ path: `${shots}/03-fillet-preview.png` });
+r = await run("Set radius to three millimeters");
+const filleted = 40000 - (4 - Math.PI) * 9 * 10;
+check("exact 3 mm fillet", Math.abs((await vol()) - filleted) < 1e-3, r.text);
+r = await run("Select the top face");
+check("top face selected", await state("s.results[s.face.body].faces[s.face.index].normal[2] > 0.99"), r.text);
+await page.screenshot({ path: `${shots}/04-face-selected.png` });
+r = await run("Create a twelve millimeter hole in the center");
+check("centered through hole volume", Math.abs((await vol()) - (filleted - Math.PI * 360)) < 1e-2, r.text);
+await run("rotate 30 degrees around z");
+await run("undo that");
+r = await run("Show me inside");
+check("section view", await state("s.section.on"), r.text);
+await page.screenshot({ path: `${shots}/05-section.png` });
+await run("hide section view");
+r = await run("Prepare for printing");
+check("placed on bed", await state("s.print.on"), r.text);
+r = await run("Check printability");
+check("printability no failures", await state("s.print.analysis && s.print.analysis.checks.every(c => c.status !== 'failed')"), r.text);
+await page.screenshot({ path: `${shots}/06-printability.png` });
+r = await run("Slice at zero point two millimeters");
+check("50 layers", await state("s.print.slice?.layers.length === 50"), r.text);
+check("hole preserved in every layer", await state("s.print.slice.layers.every(l => l.holes === 1 && l.islands === 1)"));
+await run("show layer 30");
+check("layer navigation", await state("s.print.layer === 29"));
+await run("next layer");
+check("next layer", await state("s.print.layer === 30"));
+await page.screenshot({ path: `${shots}/07-slices.png` });
+await page.click("text=2D layer");
+await page.screenshot({ path: `${shots}/08-layer-2d.png` });
+await page.click("text=2D layer");
+await run("Start print simulation");
+await page.waitForFunction(() => window.__aether.store.get().print.layer > 0, null, { timeout: 40000 }).catch(() => {});
+check("simulation advances", await state("s.print.sim && s.print.layer > 0"), `layer ${await state("s.print.layer")}`);
+await page.screenshot({ path: `${shots}/09-simulation.png` });
+await run("pause simulation");
+const [download] = await Promise.all([page.waitForEvent("download", { timeout: 60000 }), run("Export STL")]);
+fs.mkdirSync("samples", { recursive: true });
+await download.saveAs("samples/acceptance-plate.stl");
+check("STL downloaded", fs.statSync("samples/acceptance-plate.stl").size > 1000);
+
+// invalidation, persistence, reopening, invalid input
+await run("exit print mode");
+await run("set width to 90 millimeters");
+check("slices invalidated on change", await state("!s.print.slice && s.print.stale"));
+r = await run("set radius to 40 millimeters");
+check("impossible radius rejected", !r.ok && /too large/.test(r.text), r.text);
+r = await run("make me a sandwich");
+check("unknown command reported", !r.ok);
+await run("save project");
+const before = await vol();
+await page.reload();
+await page.waitForSelector("text=CAD kernel ready", { timeout: 90000 });
+await page.click("text=Resume");
+await page.waitForFunction(() => window.__aether?.store.get().project.bodies.length === 1 && window.__aether.store.get().busy === 0, null, { timeout: 60000 });
+check("project reopens with features", Math.abs((await vol()) - before) < 1e-6 && (await state("s.project.bodies[0].features.length")) === 2);
+await page.screenshot({ path: `${shots}/10-reopened.png` });
+await page.click('button:has-text("Export")');
+await page.click("text=Download STL");
+await page.waitForSelector('[data-testid="export-report"]:has-text("Watertight")', { timeout: 30000 });
+await page.screenshot({ path: `${shots}/11-export.png` });
+check("export dialog verifies", true);
+
+console.log(`${results.filter((x) => x.ok).length}/${results.length} passed`);
+console.log("console errors:", errors.length ? errors : "none");
+await browser.close();
+server.close();
+process.exit(results.every((x) => x.ok) ? 0 : 1);

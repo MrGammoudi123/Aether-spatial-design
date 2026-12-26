@@ -1,0 +1,156 @@
+{
+ "schema": 2,
+ "id": "prj_my3qammi15l1d1",
+ "name": "Cable organizer",
+ "created": 1798247773962,
+ "updated": 1798247773962,
+ "bodies": [
+  {
+   "id": "body_my3qamg214903w",
+   "name": "Cable organizer",
+   "type": "box",
+   "params": {
+    "width": 64,
+    "depth": 20,
+    "height": 13
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "cyan",
+   "features": [
+    {
+     "id": "f_my3qamg2104n93",
+     "type": "sketch",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "depth": -8,
+     "profile": {
+      "kind": "rect",
+      "w": 5,
+      "h": 22,
+      "u": -21,
+      "v": 0
+     }
+    },
+    {
+     "id": "f_my3qamg211p7jh",
+     "type": "sketch",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "depth": -8,
+     "profile": {
+      "kind": "rect",
+      "w": 5,
+      "h": 22,
+      "u": -7,
+      "v": 0
+     }
+    },
+    {
+     "id": "f_my3qamg212w4ik",
+     "type": "sketch",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "depth": -8,
+     "profile": {
+      "kind": "rect",
+      "w": 5,
+      "h": 22,
+      "u": 7,
+      "v": 0
+     }
+    },
+    {
+     "id": "f_my3qamg2139vmz",
+     "type": "sketch",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "depth": -8,
+     "profile": {
+      "kind": "rect",
+      "w": 5,
+      "h": 22,
+      "u": 21,
+      "v": 0
+     }
+    }
+   ]
+  }
+ ],
+ "print": {
+  "name": "Generic FDM",
+  "bed": [
+   220,
+   220,
+   250
+  ],
+  "nozzle": 0.4,
+  "layerHeight": 0.2,
+  "filament": 1.75,
+  "walls": 2,
+  "topBottomLayers": 4,
+  "infill": 20,
+  "infillPattern": "lines",
+  "printSpeed": 50,
+  "travelSpeed": 150
+ },
+ "density": 1.24,
+ "displayUnit": "mm",
+ "macros": []
+}

@@ -1,0 +1,130 @@
+{
+ "schema": 2,
+ "id": "prj_my3qamrg1ast9r",
+ "name": "Custom keychain",
+ "created": 1798247774140,
+ "updated": 1798247774140,
+ "bodies": [
+  {
+   "id": "body_my3qammj19vyjq",
+   "name": "Keychain",
+   "type": "plate",
+   "params": {
+    "width": 50,
+    "depth": 22,
+    "height": 3
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "amber",
+   "features": [
+    {
+     "id": "f_my3qammj16yyvg",
+     "type": "fillet",
+     "radius": 8,
+     "edges": {
+      "mode": "vertical"
+     }
+    },
+    {
+     "id": "f_my3qammj17tc5h",
+     "type": "sketch",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "depth": 1.2,
+     "profile": {
+      "kind": "polygon",
+      "points": [
+       [
+        12.16,
+        0
+       ],
+       [
+        9.080000000000002,
+        5.334716487312142
+       ],
+       [
+        2.9200000000000013,
+        5.334716487312143
+       ],
+       [
+        -0.16000000000000014,
+        7.543824282747696e-16
+       ],
+       [
+        2.9199999999999973,
+        -5.334716487312141
+       ],
+       [
+        9.080000000000002,
+        -5.334716487312142
+       ]
+      ]
+     }
+    },
+    {
+     "id": "f_my3qammj18y55n",
+     "type": "hole",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "diameter": 5,
+     "depth": null,
+     "u": -18,
+     "v": 0
+    }
+   ]
+  }
+ ],
+ "print": {
+  "name": "Generic FDM",
+  "bed": [
+   220,
+   220,
+   250
+  ],
+  "nozzle": 0.4,
+  "layerHeight": 0.2,
+  "filament": 1.75,
+  "walls": 2,
+  "topBottomLayers": 4,
+  "infill": 20,
+  "infillPattern": "lines",
+  "printSpeed": 50,
+  "travelSpeed": 150
+ },
+ "density": 1.24,
+ "displayUnit": "mm",
+ "macros": []
+}

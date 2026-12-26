@@ -1,0 +1,106 @@
+{
+ "schema": 2,
+ "id": "prj_my3qam9rsy5hz",
+ "name": "Phone stand",
+ "created": 1798247773503,
+ "updated": 1798247773503,
+ "bodies": [
+  {
+   "id": "body_my3qam5frp68k",
+   "name": "Phone stand",
+   "type": "box",
+   "params": {
+    "width": 70,
+    "depth": 80,
+    "height": 6
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "cyan",
+   "features": [
+    {
+     "id": "f_my3qam5fp6pa3",
+     "type": "boolean",
+     "op": "union",
+     "tool": {
+      "id": "body_my3qam5fn5nzo",
+      "name": "Box",
+      "type": "box",
+      "params": {
+       "width": 70,
+       "depth": 5,
+       "height": 14
+      },
+      "position": [
+       0,
+       -32,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "material": "ceramic",
+      "features": []
+     }
+    },
+    {
+     "id": "f_my3qam5fqflo5",
+     "type": "boolean",
+     "op": "union",
+     "tool": {
+      "id": "body_my3qam5fofyi0",
+      "name": "Box",
+      "type": "box",
+      "params": {
+       "width": 70,
+       "depth": 6,
+       "height": 75
+      },
+      "position": [
+       0,
+       -1.911862710939472,
+       0.16461936106825736
+      ],
+      "rotation": [
+       -18,
+       0,
+       0
+      ],
+      "material": "ceramic",
+      "features": []
+     }
+    }
+   ]
+  }
+ ],
+ "print": {
+  "name": "Generic FDM",
+  "bed": [
+   220,
+   220,
+   250
+  ],
+  "nozzle": 0.4,
+  "layerHeight": 0.2,
+  "filament": 1.75,
+  "walls": 2,
+  "topBottomLayers": 4,
+  "infill": 20,
+  "infillPattern": "lines",
+  "printSpeed": 50,
+  "travelSpeed": 150
+ },
+ "density": 1.24,
+ "displayUnit": "mm",
+ "macros": []
+}

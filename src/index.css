@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #030810;
+  --color-deep: #07121e;
+  --color-cyan: #00e5ff;
+  --color-ice: #eafbff;
+  --color-mint: #42ffd1;
+  --color-azure: #438cff;
+  --color-warn: #ffb84d;
+  --color-danger: #ff5964;
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-display: "Bahnschrift", "Avenir Next", "Futura", "Segoe UI", system-ui, sans-serif;
+}
+
+html, body, #root { height: 100%; margin: 0; }
+body { background: #030810; color: #eafbff; font-family: var(--font-sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+* { scrollbar-width: thin; scrollbar-color: #1d4257 transparent; }
+
+@layer components {
+  .panel { background: linear-gradient(180deg, rgb(10 24 38 / 0.92), rgb(6 15 26 / 0.94)); border: 1px solid rgb(120 215 240 / 0.14); backdrop-filter: blur(14px); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 2rem; padding: 0.3rem 0.7rem; border-radius: 6px; border: 1px solid rgb(120 215 240 / 0.2); background: rgb(14 38 56 / 0.55); color: #d5f1fa; font-size: 12px; cursor: pointer; transition: border-color 0.15s, background 0.15s, color 0.15s; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: rgb(0 229 255 / 0.6); background: rgb(16 58 80 / 0.7); color: #fff; }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn-primary { background: #00e5ff; border-color: #00e5ff; color: #021017; font-weight: 600; }
+  .btn-primary:hover:not(:disabled) { background: #6ff0ff; color: #021017; }
+  .btn-on { border-color: #42ffd1; background: rgb(66 255 209 / 0.14); color: #42ffd1; }
+  .field { width: 100%; min-width: 0; background: rgb(2 10 18 / 0.8); border: 1px solid rgb(120 215 240 / 0.18); border-radius: 5px; color: #eafbff; padding: 0.28rem 0.45rem; font-size: 12px; font-family: var(--font-mono); }
+  .field:focus { outline: none; border-color: #00e5ff; }
+  .eyebrow { font-family: var(--font-display); font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #6fa9bd; }
+}
+
+:focus-visible { outline: 2px solid #42ffd1; outline-offset: 2px; }
+
+.workspace-bg { background: radial-gradient(120% 90% at 50% 42%, #0c2234 0%, #061221 45%, #030810 100%); }
+.labels-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.dim-label { font-family: var(--font-mono); font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 4px; background: rgb(3 12 22 / 0.88); border: 1px solid rgb(103 217 238 / 0.45); color: #eafbff; white-space: nowrap; }
+button.dim-label { cursor: pointer; }
+button.dim-label:hover { border-color: #42ffd1; color: #42ffd1; }
+.dim-label.accent { border-color: #42ffd1; color: #42ffd1; }
+
+.cube { position: relative; width: 36px; height: 36px; transform-style: preserve-3d; }
+.cube button { position: absolute; inset: 0; border: 1px solid rgb(0 229 255 / 0.55); background: rgb(8 30 48 / 0.82); color: #bfefff; font: 600 7.5px var(--font-display); letter-spacing: 0.08em; cursor: pointer; backface-visibility: hidden; }
+.cube button:hover { background: rgb(0 229 255 / 0.3); }
+
+.high-contrast .panel { background: #000; border-color: #fff; }
+.high-contrast .btn { border-color: #fff; color: #fff; background: #000; }
+.high-contrast .btn-primary, .high-contrast .btn-on { background: #ff0; color: #000; border-color: #ff0; }
+.high-contrast .eyebrow { color: #fff; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 90s linear infinite; transform-origin: 0 0; }
+.reduced-motion *, .reduced-motion *::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .rise, .spin-slow { animation: none; } }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .btn { min-height: 2.5rem; }
+}

@@ -1,0 +1,197 @@
+{
+ "schema": 2,
+ "id": "prj_my3qam58mk2s7",
+ "name": "Mechanical bracket",
+ "created": 1798247773340,
+ "updated": 1798247773340,
+ "bodies": [
+  {
+   "id": "body_my3qals3l2o1u",
+   "name": "Bracket",
+   "type": "box",
+   "params": {
+    "width": 30,
+    "depth": 45,
+    "height": 5
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "graphite",
+   "features": [
+    {
+     "id": "f_my3qals3hvyf4",
+     "type": "boolean",
+     "op": "union",
+     "tool": {
+      "id": "body_my3qals3ebdki",
+      "name": "Box",
+      "type": "box",
+      "params": {
+       "width": 30,
+       "depth": 5,
+       "height": 45
+      },
+      "position": [
+       0,
+       20,
+       0
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "material": "ceramic",
+      "features": [
+       {
+        "id": "f_my3qals3de9zh",
+        "type": "hole",
+        "face": {
+         "name": "front",
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "rel": [
+          0.5,
+          0.5,
+          1
+         ],
+         "geom": "PLANE"
+        },
+        "diameter": 6,
+        "depth": null,
+        "u": 0,
+        "v": 11.25
+       }
+      ]
+     }
+    },
+    {
+     "id": "f_my3qals3icjky",
+     "type": "hole",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "diameter": 6,
+     "depth": null,
+     "u": 7.5,
+     "v": -11.25
+    },
+    {
+     "id": "f_my3qals3jmdrl",
+     "type": "hole",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "diameter": 6,
+     "depth": null,
+     "u": -7.5,
+     "v": -11.25
+    },
+    {
+     "id": "f_my3qals3kpx7a",
+     "type": "boolean",
+     "op": "union",
+     "tool": {
+      "id": "body_my3qals3f1yk4",
+      "name": "Box",
+      "type": "box",
+      "params": {
+       "width": 5,
+       "depth": 20.25,
+       "height": 15.749999999999998
+      },
+      "position": [
+       0,
+       7.385,
+       4.99
+      ],
+      "rotation": [
+       0,
+       0,
+       0
+      ],
+      "material": "ceramic",
+      "features": [
+       {
+        "id": "f_my3qals3g0erj",
+        "type": "chamfer",
+        "radius": 14.249999999999998,
+        "edges": {
+         "mode": "list",
+         "edges": [
+          {
+           "type": "LINE",
+           "rel": [
+            0.5,
+            0,
+            1
+           ],
+           "dir": [
+            1,
+            0,
+            0
+           ]
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "print": {
+  "name": "Generic FDM",
+  "bed": [
+   220,
+   220,
+   250
+  ],
+  "nozzle": 0.4,
+  "layerHeight": 0.2,
+  "filament": 1.75,
+  "walls": 2,
+  "topBottomLayers": 4,
+  "infill": 20,
+  "infillPattern": "lines",
+  "printSpeed": 50,
+  "travelSpeed": 150
+ },
+ "density": 1.24,
+ "displayUnit": "mm",
+ "macros": []
+}

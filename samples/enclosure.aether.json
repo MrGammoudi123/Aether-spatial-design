@@ -1,0 +1,136 @@
+{
+ "schema": 2,
+ "id": "prj_my3qamfzzgvh4",
+ "name": "Electronics enclosure",
+ "created": 1798247773727,
+ "updated": 1798247773727,
+ "bodies": [
+  {
+   "id": "body_my3qam9uvs94h",
+   "name": "Enclosure base",
+   "type": "box",
+   "params": {
+    "width": 70,
+    "depth": 45,
+    "height": 25
+   },
+   "position": [
+    -40,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "graphite",
+   "features": [
+    {
+     "id": "f_my3qam9ttqvfr",
+     "type": "fillet",
+     "radius": 4,
+     "edges": {
+      "mode": "vertical"
+     }
+    },
+    {
+     "id": "f_my3qam9tukea3",
+     "type": "shell",
+     "thickness": 2,
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     }
+    }
+   ]
+  },
+  {
+   "id": "body_my3qam9uyv5r8",
+   "name": "Lid",
+   "type": "plate",
+   "params": {
+    "width": 70,
+    "depth": 45,
+    "height": 2
+   },
+   "position": [
+    40,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "ceramic",
+   "features": [
+    {
+     "id": "f_my3qam9uw6tb7",
+     "type": "fillet",
+     "radius": 4,
+     "edges": {
+      "mode": "vertical"
+     }
+    },
+    {
+     "id": "f_my3qam9ux7spp",
+     "type": "sketch",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "depth": 3,
+     "profile": {
+      "kind": "rect",
+      "w": 65.6,
+      "h": 40.6,
+      "u": 0,
+      "v": 0
+     }
+    }
+   ]
+  }
+ ],
+ "print": {
+  "name": "Generic FDM",
+  "bed": [
+   220,
+   220,
+   250
+  ],
+  "nozzle": 0.4,
+  "layerHeight": 0.2,
+  "filament": 1.75,
+  "walls": 2,
+  "topBottomLayers": 4,
+  "infill": 20,
+  "infillPattern": "lines",
+  "printSpeed": 50,
+  "travelSpeed": 150
+ },
+ "density": 1.24,
+ "displayUnit": "mm",
+ "macros": []
+}

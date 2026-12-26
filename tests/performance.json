@@ -1,0 +1,44 @@
+[
+  {
+    "label": "empty",
+    "fps": 17.5,
+    "triangles": 2,
+    "calls": 6
+  },
+  {
+    "label": "1 object",
+    "fps": 12.2,
+    "triangles": 26,
+    "calls": 10
+  },
+  {
+    "label": "10 objects",
+    "fps": 28.9,
+    "triangles": 194,
+    "calls": 33
+  },
+  {
+    "label": "50 objects",
+    "fps": 35.6,
+    "triangles": 674,
+    "calls": 113
+  },
+  {
+    "label": "slice sphere 400 layers",
+    "ms": 1874,
+    "wall": 7075,
+    "layers": 400
+  },
+  {
+    "label": "heap MB after churn",
+    "value": 45
+  },
+  {
+    "label": "pattern to 10 bodies ms",
+    "value": 2108
+  },
+  {
+    "label": "grow 10→50 bodies ms",
+    "value": 4033
+  }
+]

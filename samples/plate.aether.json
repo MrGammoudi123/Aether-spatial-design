@@ -1,0 +1,148 @@
+{
+ "schema": 2,
+ "id": "prj_my3qalfc6803x",
+ "name": "Mounting plate",
+ "created": 1798247772408,
+ "updated": 1798247772408,
+ "bodies": [
+  {
+   "id": "body_my3qakn553zy0",
+   "name": "Mounting plate",
+   "type": "plate",
+   "params": {
+    "width": 80,
+    "depth": 50,
+    "height": 5
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "titanium",
+   "features": [
+    {
+     "id": "f_my3qakn503mbb",
+     "type": "fillet",
+     "radius": 6,
+     "edges": {
+      "mode": "vertical"
+     }
+    },
+    {
+     "id": "f_my3qakn5100w9",
+     "type": "hole",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "diameter": 5,
+     "depth": null,
+     "u": 32,
+     "v": 17
+    },
+    {
+     "id": "f_my3qakn52hxes",
+     "type": "hole",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "diameter": 5,
+     "depth": null,
+     "u": -32,
+     "v": 17
+    },
+    {
+     "id": "f_my3qakn53xlru",
+     "type": "hole",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "diameter": 5,
+     "depth": null,
+     "u": 32,
+     "v": -17
+    },
+    {
+     "id": "f_my3qakn54nbur",
+     "type": "hole",
+     "face": {
+      "name": "top",
+      "normal": [
+       0,
+       0,
+       1
+      ],
+      "rel": [
+       0.5,
+       0.5,
+       1
+      ],
+      "geom": "PLANE"
+     },
+     "diameter": 5,
+     "depth": null,
+     "u": -32,
+     "v": -17
+    }
+   ]
+  }
+ ],
+ "print": {
+  "name": "Generic FDM",
+  "bed": [
+   220,
+   220,
+   250
+  ],
+  "nozzle": 0.4,
+  "layerHeight": 0.2,
+  "filament": 1.75,
+  "walls": 2,
+  "topBottomLayers": 4,
+  "infill": 20,
+  "infillPattern": "lines",
+  "printSpeed": 50,
+  "travelSpeed": 150
+ },
+ "density": 1.24,
+ "displayUnit": "mm",
+ "macros": []
+}

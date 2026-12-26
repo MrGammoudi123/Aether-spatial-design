@@ -1,0 +1,51 @@
+{
+ "schema": 2,
+ "id": "prj_my3qalrwcmmi8",
+ "name": "Washer",
+ "created": 1798247772860,
+ "updated": 1798247772860,
+ "bodies": [
+  {
+   "id": "body_my3qaloobmxs2",
+   "name": "Washer",
+   "type": "tube",
+   "params": {
+    "diameter": 24,
+    "inner": 10.5,
+    "height": 2.5
+   },
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "material": "titanium",
+   "features": []
+  }
+ ],
+ "print": {
+  "name": "Generic FDM",
+  "bed": [
+   220,
+   220,
+   250
+  ],
+  "nozzle": 0.4,
+  "layerHeight": 0.2,
+  "filament": 1.75,
+  "walls": 2,
+  "topBottomLayers": 4,
+  "infill": 20,
+  "infillPattern": "lines",
+  "printSpeed": 50,
+  "travelSpeed": 150
+ },
+ "density": 1.24,
+ "displayUnit": "mm",
+ "macros": []
+}
